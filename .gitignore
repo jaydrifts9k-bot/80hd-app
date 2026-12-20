@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Game files come from their own releases (see game/80HD-README.txt); only the readme is tracked.
+game/*
+!game/80HD-README.txt

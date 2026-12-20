@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: hdbg:; style-src 'self' 'unsafe-inline'; font-src 'self'">
+<title>80HD</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="backdrop"></div>
+
+  <!-- ===== sidebar ===== -->
+  <aside class="side">
+    <div class="brand drag">
+      <div class="brand-tile"><span>HD</span></div>
+      <img class="brand-logo" src="assets/logo.png" alt="80HD">
+    </div>
+
+    <button class="launch-pill" id="sideLaunch"><span class="tri"></span><span id="sideLaunchText">Launch</span></button>
+
+    <nav class="nav" id="nav">
+      <a data-page="home" class="active"><i class="ic ic-home"></i>Home</a>
+      <a data-page="settings"><i class="ic ic-gear"></i>Settings</a>
+      <a data-page="runtimes"><i class="ic ic-rt"></i>Runtimes</a>
+      <a data-page="mods"><i class="ic ic-mods"></i>Mods</a>
+      <a data-page="custom"><i class="ic ic-chain"></i>Custom Content</a>
+      <a data-page="menu"><i class="ic ic-menu"></i>80HD Menu</a>
+      <a data-page="tools"><i class="ic ic-tools"></i>Tools</a>
+      <a data-page="logs"><i class="ic ic-logs"></i>Logs</a>
+      <div class="nav-sep"></div>
+      <a data-page="about"><i class="ic ic-info"></i>About</a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="credit">Developed by <b>EightyHD</b></div>
+      <div class="ver" id="appVer">80HD Launcher v1.1.0</div>
+    </div>
+  </aside>
+
+  <!-- ===== main ===== -->
+  <main class="main">
+    <div class="topbar drag">
+      <div class="status-chip nodrag" id="statusChip"><span class="dot"></span><span id="statusText">Ready</span></div>
+      <div class="winctl nodrag">
+        <button id="wMin" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+        <button id="wMax" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+        <button id="wClose" title="Close" class="x"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero-bg"><div class="hero-layer on" id="bgA"></div><div class="hero-layer" id="bgB"></div><div class="hero-shade"></div></div>
+      <div class="hero">
+        <h1 class="wordmark"><img src="assets/logo.png" alt="80HD"></h1>
+        <p class="hero-sub"><b id="heroName">VODKA</b> · <span id="heroBlurb"></span></p>
+        <p class="hero-set" id="heroSet"></p>
+        <div class="hero-actions">
+          <button class="play-btn" id="playBtn"><span class="play-ic"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span id="playText">PLAY</span></button>
+          <div class="run-info" id="runInfo"></div>
+        </div>
+      </div>
+
+      <div class="news glass" id="news">
+        <div class="news-head"><span class="news-title"><i class="ic ic-spark"></i>INSTALLED</span><a id="newsLogs">Logs ›</a></div>
+        <div class="news-list" id="newsList"></div>
+      </div>
+
+      <div class="playas">
+        <div class="label">PLAY AS</div>
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS (VODKA 0.8.1 style; built by settings.js) -->
+    <section class="page" id="page-settings"></section>
+
+    <!-- RUNTIMES -->
+    <section class="page" id="page-runtimes">
+      <header class="ph rt-head"><div><h2>Runtimes</h2><p>The files VODKA needs next to vodka.exe. Installs use VODKA's own get-runtimes.ps1: downloads come from the publishers and are checked by SHA-256 and signature before anything is replaced.</p></div>
+        <button class="btn" id="rtVerify">Verify all</button></header>
+      <div class="panel sysbar" id="rtSys"></div>
+      <div class="panel">
+        <div class="mod-head"><h3>Recommended for your GPU and settings</h3><span id="rtRecCount"></span><span class="grow"></span><button class="btn primary" id="rtInstallRec">Install recommended</button></div>
+        <div id="rtRec"></div>
+      </div>
+      <div class="panel">
+        <div class="mod-head"><h3>Other runtimes</h3></div>
+        <div id="rtOther"></div>
+      </div>
+      <div class="panel" id="rtLogPanel" style="display:none">
+        <h3>Installer</h3>
+        <pre class="log rt-log" id="rtLog"></pre>
+      </div>
+    </section>
+
+    <!-- MODS -->
+    <section class="page" id="page-mods">
+      <header class="ph"><h2>Mods</h2><p>Everything your VODKA build loads. Close the game before switching things on or off.</p></header>
+      <div id="dupWarn"></div>
+      <div id="modSections"></div>
+    </section>
+
+    <!-- CUSTOM CONTENT -->
+    <section class="page" id="page-custom">
+      <header class="ph"><h2>Custom Content</h2><p>80HD's Custom Content page (plugins\80HD_custom.txt). Worn items need VISE and the model in mods\stream\addon.</p></header>
+      <div class="panel">
+        <table class="tbl" id="customTbl">
+          <thead><tr><th>Category</th><th>Name</th><th>Type</th><th>Model</th><th>Notes</th><th>Files</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="bar"><button class="btn" id="customAdd">+ Add item</button><span class="grow"></span><span class="muted" id="customFile"></span><button class="btn primary" id="customSave">Save</button></div>
+      </div>
+    </section>
+
+    <!-- 80HD MENU -->
+    <section class="page" id="page-menu">
+      <header class="ph"><h2>80HD Menu</h2><p>Settings for your mod menu (plugins\80HD.ini). 80HD also changes this file from its own Settings page in game.</p></header>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Menu</h3>
+          <div class="row"><label>Open key</label><select id="mKey"></select></div>
+          <div class="row"><label>Accent</label><div class="swatches" id="mAccent"></div></div>
+          <div class="row"><label>Side</label><div class="seg" id="mSide"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+          <div class="row"><label>Size <span class="muted" id="mScaleV"></span></label><input type="range" id="mScale" min="0.8" max="1.3" step="0.05"></div>
+          <div class="row"><label>Block game input while open</label><input type="checkbox" class="sw" id="mBlock"></div>
+          <div class="bar"><span class="muted" id="menuFile"></span><span class="grow"></span><button class="btn primary" id="menuSave">Save</button></div>
+        </div>
+        <div class="panel preview-panel">
+          <h3>Preview</h3>
+          <div class="screen" id="mPreview">
+            <div class="mm">
+              <div class="mm-banner"></div>
+              <div class="mm-title">MAIN MENU</div>
+              <div class="mm-row sel">Search Cars</div><div class="mm-row">Car Spawner</div><div class="mm-row">Custom Content</div>
+              <div class="mm-row">Player</div><div class="mm-row">Vehicle</div><div class="mm-row">Teleport</div><div class="mm-row">Settings</div>
+              <div class="mm-foot">80HD · <span id="mmKey">F5</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>My cars <span class="muted">(80HD_cars.txt: a model name, or a 0x... key and a name, one per line)</span></h3>
+        <textarea id="mCars" spellcheck="false"></textarea>
+        <div class="bar"><span class="grow"></span><button class="btn primary" id="carsSave">Save cars</button></div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="page" id="page-tools">
+      <header class="ph"><h2>Tools</h2><p>Your own tools and folders.</p></header>
+      <div class="tool-grid" id="toolGrid"></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="page" id="page-logs">
+      <header class="ph"><h2>Logs</h2></header>
+      <div class="tabs" id="logTabs">
+        <button data-l="live" class="active">This run (live)</button>
+        <button data-l="run">last-run.log</button>
+        <button data-l="vise">vise.log</button>
+        <button data-l="vicehook">ViceHook.log (mods)</button>
+        <button data-l="carhud">ViceHook.log (Car HUD)</button>
+        <button data-l="prepare">prepare-shaders.log</button>
+        <span class="grow"></span>
+        <button class="btn" id="logRefresh">Refresh</button>
+      </div>
+      <pre class="log" id="logView"></pre>
+      <div class="muted small" id="logFile"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="page" id="page-about">
+      <header class="ph"><h2>About</h2><p>80HD Launcher, by EightyHD.</p></header>
+      <div class="panel">
+        <h3>Check</h3>
+        <div id="checkList"></div>
+      </div>
+      <div class="panel about-text">
+        <h3>License and credits</h3>
+        <p>80HD Launcher is free software under the <b>GNU General Public License v3.0 or later</b>. Its source code ships with it (80HD-Launcher-source.zip).</p>
+        <p>It starts and configures <b>VODKA</b> by skuza and contributors (GPL-3.0-or-later, github.com/skuza-oss/vodka). The settings list, setting descriptions, presets, PS5 Pro detail, VRAM estimate and launch rules are adapted from VODKA 0.8.1's launcher. 80HD is not made by or affiliated with the VODKA project.</p>
+        <p>80HD includes these, unchanged, in <code>resources\game</code> and installs them in <code>%LOCALAPPDATA%\80HD\VODKA</code>: <b>VODKA 0.8.1</b> (vodka.exe from the official release, GPL-3.0-or-later, source at github.com/skuza-oss/vodka, tag v0.8.1) and <b>VISE 0.9.0</b> by letilav0 (MIT, github.com/letilav0/VISE; license in <code>licenses\VISE-LICENSE.txt</code>), plus EightyHD's <b>80HD Mod Menu</b> and <b>Car HUD</b>. The game itself is not included.</p>
+        <p>The optional <b>80HD core</b> (vodka-80hd.exe) is VODKA built from its published source for your installed version plus one small change, <code>core\80hd-panel.patch</code> (the 80HD name and logo on the F9 panel). The patch and the build script ship in 80HD's <code>resources\core</code> folder, and the build copies the patch next to vodka-80hd.exe.</p>
+        <p>Runtimes are downloaded from their publishers by VODKA's own <code>scripts\get-runtimes.ps1</code>. Fonts: Montserrat and Inter (SIL Open Font License).</p>
+        <div class="bar"><button class="btn" id="openLicense">Open LICENSE</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- profile editor -->
+<div class="modal" id="profModal">
+  <div class="modal-box">
+    <h3 id="profTitle">Custom build</h3>
+    <div class="row col"><label>Name</label><input id="prName" maxlength="18"></div>
+    <div class="row col"><label>Tag</label><input id="prTag" maxlength="28" placeholder="e.g. VODKA · TEST MODS"></div>
+    <div class="row col"><label>Description</label><input id="prBlurb" maxlength="110"></div>
+    <div class="row path col"><label>Extra mods folder (LARP_MODS_DIR)</label><div class="inline"><input id="prMods" spellcheck="false"><button class="btn" id="prBrowse">Browse</button></div></div>
+    <div class="row"><label>Turn native mods off</label><input type="checkbox" class="sw" id="prNoMods"></div>
+    <div class="row col"><label>Extra environment (KEY=value per line)</label><textarea id="prEnv" spellcheck="false" placeholder="LARP_FIRST_PERSON=1"></textarea></div>
+    <div class="bar"><button class="btn danger" id="prDelete">Delete</button><span class="grow"></span><button class="btn" id="prCancel">Cancel</button><button class="btn primary" id="prSave">Save</button></div>
+  </div>
+</div>
+
+<div class="modal" id="updModal">
+  <div class="modal-box upd-box">
+    <div class="upd-kicker" id="updKicker">UPDATE AVAILABLE</div>
+    <h3 id="updTitle">80HD 1.0 is available</h3>
+    <div class="upd-vers" id="updVers"></div>
+    <div class="upd-notes" id="updNotes"></div>
+    <div class="upd-status" id="updStatus"></div>
+    <div class="bar"><button class="btn" id="updSkip">Skip this version</button><span class="grow"></span><button class="btn" id="updLater">Later</button><button class="btn primary" id="updNow">Update now</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="vram.js"></script>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

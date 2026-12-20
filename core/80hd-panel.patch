@@ -1,0 +1,91 @@
+diff --git a/crates/larp-overlay/src/brand.rs b/crates/larp-overlay/src/brand.rs
+new file mode 100644
+index 0000000..3092beb
+--- /dev/null
++++ b/crates/larp-overlay/src/brand.rs
+@@ -0,0 +1,33 @@
++//! Whose name heads the F9 performance panel. The 80HD launcher starts the
++//! game with `LARP_OVERLAY_BRAND=80hd`; any other start keeps VODKA's.
++
++use std::sync::OnceLock;
++
++#[derive(Clone, Copy, PartialEq, Eq, Debug)]
++pub enum Brand {
++    Vodka,
++    EightyHd,
++}
++
++impl Brand {
++    pub fn parse(spec: &str) -> Self {
++        match spec.trim().to_ascii_lowercase().as_str() {
++            "80hd" | "eightyhd" => Brand::EightyHd,
++            _ => Brand::Vodka,
++        }
++    }
++
++    /// Read once from `LARP_OVERLAY_BRAND`.
++    pub fn current() -> Self {
++        static BRAND: OnceLock<Brand> = OnceLock::new();
++        *BRAND.get_or_init(|| Brand::parse(&std::env::var("LARP_OVERLAY_BRAND").unwrap_or_default()))
++    }
++}
++
++#[test]
++fn only_80hd_changes_the_brand() {
++    assert_eq!(Brand::parse("80HD"), Brand::EightyHd);
++    assert_eq!(Brand::parse(" eightyhd "), Brand::EightyHd);
++    assert_eq!(Brand::parse(""), Brand::Vodka);
++    assert_eq!(Brand::parse("vodka"), Brand::Vodka);
++}
+diff --git a/crates/larp-overlay/src/lib.rs b/crates/larp-overlay/src/lib.rs
+index f0f9bd6..6819211 100644
+--- a/crates/larp-overlay/src/lib.rs
++++ b/crates/larp-overlay/src/lib.rs
+@@ -10,6 +10,7 @@
+ //!
+ //! Lengths are in design units: pixels of a 1280 x 720 picture.
+ 
++pub mod brand;
+ pub mod canvas;
+ pub mod geometry;
+ pub mod notice;
+@@ -19,6 +20,7 @@ pub mod text;
+ pub mod theme;
+ pub mod widgets;
+ 
++pub use brand::Brand;
+ pub use canvas::{Canvas, Picture};
+ pub use geometry::{Point, Rect, Size};
+ pub use notice::Notice;
+diff --git a/crates/larp-overlay/src/perf/draw.rs b/crates/larp-overlay/src/perf/draw.rs
+index 0cd823e..264c0d1 100644
+--- a/crates/larp-overlay/src/perf/draw.rs
++++ b/crates/larp-overlay/src/perf/draw.rs
+@@ -10,10 +10,24 @@ impl Layout<'_> {
+             let y = r.center().y;
+             match block {
+                 Block::Header(version) => {
+-                    widgets::logo(&mut canvas, t, Point::new(r.x, r.y), ROW);
+                     let brand = TextStyle::new(Face::ItalicBlack, 15.0);
+-                    let end = left(&mut canvas, r.x + ROW + 7.0, y, "VODKA", brand, t.fg);
+-                    let version = fit(version, VALUE, r.right() - end - 10.0);
++                    let (end, version) = match crate::Brand::current() {
++                        crate::Brand::Vodka => {
++                            widgets::logo(&mut canvas, t, Point::new(r.x, r.y), ROW);
++                            (left(&mut canvas, r.x + ROW + 7.0, y, "VODKA", brand, t.fg), version.to_string())
++                        }
++                        // 80HD: the "HD" tile and the 80HD wordmark; the version line credits VODKA.
++                        crate::Brand::EightyHd => {
++                            let tile = Rect::new(r.x, r.y, ROW, ROW);
++                            canvas.rounded(tile, 5.0, t.accent);
++                            let mark = TextStyle::new(Face::ItalicBlack, 9.5);
++                            let w = measure("HD", mark);
++                            left(&mut canvas, tile.x + (ROW - w) / 2.0 - 0.5, y, "HD", mark, t.on_accent);
++                            let eighty = left(&mut canvas, r.x + ROW + 7.0, y, "80", brand, t.accent);
++                            (left(&mut canvas, eighty - 0.5, y, "HD", brand, t.fg), format!("VODKA {version}"))
++                        }
++                    };
++                    let version = fit(&version, VALUE, r.right() - end - 10.0);
+                     right(&mut canvas, r.right(), y, &version, VALUE, t.muted);
+                 }
+                 Block::Rate { displayed, real } => rate(&mut canvas, t, r, displayed, real),
