@@ -27,7 +27,7 @@ const fmtSize = b => (b == null ? '' : b > 1048576 ? (b / 1048576).toFixed(1) + 
 function go(page) {
   $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
-  ({ runtimes: loadRuntimes, mods: loadMods, custom: loadCustom, menu: loadMenu, tools: loadTools, logs: loadLog, settings: () => window.hdSettings.load(), about: fillAbout })[page]?.();
+  ({ runtimes: loadRuntimes, mods: () => { loadMenu(); loadMods(); }, custom: loadCustom, tools: loadTools, logs: loadLog, settings: () => window.hdSettings.load(), about: fillAbout })[page]?.();
 }
 $$('#nav a').forEach(a => a.addEventListener('click', () => go(a.dataset.page)));
 $('#newsLogs').onclick = () => go('logs');
@@ -162,6 +162,7 @@ function renderPhase(msg) {
     $('#runInfo').innerHTML = msg ? esc(msg) : bad ? 'Some paths are missing. Open <b>Settings</b> to fix them.' : '';
   }
   $$('#page-mods .sw').forEach(s => (s.disabled = busy || s.dataset.core === '1'));
+  renderPrep();
 }
 
 async function playOrStop() {
@@ -187,6 +188,27 @@ window.hd.on('game:state', st => {
   if (phase === 'idle' && st.message) toast(st.message, st.error || (st.code && st.code !== 0));
   renderHome();
   renderPhase(phase === 'idle' ? st.message : '');
+});
+// Shader preparation progress bar (from VODKA's PROGRESS lines).
+const prepState = { done: null, total: null, limit: null };
+function renderPrep() {
+  const box = $('#prep');
+  box.hidden = phase !== 'preparing';
+  if (box.hidden) return;
+  const { done, total, limit } = prepState;
+  const known = done != null && total;
+  $('#prepTrack').classList.toggle('indeterminate', !known);
+  $('#prepFill').style.width = known ? Math.min(100, (done / total) * 100).toFixed(1) + '%' : '';
+  const n = v => v.toLocaleString();
+  $('#prepCount').textContent = known ? `${n(done)} / ${n(total)} shaders` + (limit ? ` · ${limit.reason === 'ram' ? 'low memory' : 'pagefile limit'}: ${limit.workers} at a time` : '')
+    : 'Finding shaders…';
+  $('#prepPct').textContent = known ? Math.floor((done / total) * 100) + '%' : '';
+}
+window.hd.on('game:progress', p => {
+  if (p.done === null && p.total === null && !('limit' in p)) { prepState.done = prepState.total = null; prepState.limit = null; }
+  if ('limit' in p) prepState.limit = p.limit;
+  if (p.total != null) { prepState.done = p.done; prepState.total = p.total; }
+  renderPrep();
 });
 window.hd.on('game:log', line => {
   liveLog.push(line);
@@ -301,7 +323,7 @@ async function loadMods() {
       ${s.items.map(i => `
         <div class="mod-item ${i.enabled ? '' : 'off'}">
           <input type="checkbox" class="sw" ${i.enabled ? 'checked' : ''} data-core="${i.core ? 1 : 0}" data-sec="${s.id}" data-file="${esc(i.file)}" ${phase !== 'idle' || i.core ? 'disabled' : ''}>
-          <div class="grow"><div class="nm">${esc(i.name)} ${i.core ? '<span class="badge">CORE</span>' : ''} ${/80hd/i.test(i.name) ? '<span class="badge hd">80HD</span>' : ''}</div>
+          <div class="grow"><div class="nm">${esc(i.name)} ${i.core ? '<span class="badge">CORE</span>' : ''} ${/80hd/i.test(i.name) ? '<span class="badge hd">80HD</span>' : /^carhud\.asi$/i.test(i.name) ? '<span class="badge hd">CAR HUD</span>' : ''}</div>
           <div class="meta">${fmtSize(i.size)}${i.mtime ? ' · ' + new Date(i.mtime).toLocaleDateString() : ''}</div></div>
         </div>`).join('') || '<div class="mod-note">Nothing here.</div>'}
     </div>`).join('');

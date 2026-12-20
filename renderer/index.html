@@ -25,7 +25,6 @@
       <a data-page="runtimes"><i class="ic ic-rt"></i>Runtimes</a>
       <a data-page="mods"><i class="ic ic-mods"></i>Mods</a>
       <a data-page="custom"><i class="ic ic-chain"></i>Custom Content</a>
-      <a data-page="menu"><i class="ic ic-menu"></i>80HD Menu</a>
       <a data-page="tools"><i class="ic ic-tools"></i>Tools</a>
       <a data-page="logs"><i class="ic ic-logs"></i>Logs</a>
       <div class="nav-sep"></div>
@@ -58,7 +57,13 @@
         <p class="hero-set" id="heroSet"></p>
         <div class="hero-actions">
           <button class="play-btn" id="playBtn"><span class="play-ic"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span id="playText">PLAY</span></button>
-          <div class="run-info" id="runInfo"></div>
+          <div class="run-col">
+            <div class="run-info" id="runInfo"></div>
+            <div class="prep" id="prep" hidden>
+              <div class="prep-track" id="prepTrack"><div class="prep-fill" id="prepFill"></div></div>
+              <div class="prep-text"><span id="prepCount">Starting…</span><span id="prepPct"></span></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -98,25 +103,7 @@
     <!-- MODS -->
     <section class="page" id="page-mods">
       <header class="ph"><h2>Mods</h2><p>Everything your VODKA build loads. Close the game before switching things on or off.</p></header>
-      <div id="dupWarn"></div>
-      <div id="modSections"></div>
-    </section>
-
-    <!-- CUSTOM CONTENT -->
-    <section class="page" id="page-custom">
-      <header class="ph"><h2>Custom Content</h2><p>80HD's Custom Content page (plugins\80HD_custom.txt). Worn items need VISE and the model in mods\stream\addon.</p></header>
-      <div class="panel">
-        <table class="tbl" id="customTbl">
-          <thead><tr><th>Category</th><th>Name</th><th>Type</th><th>Model</th><th>Notes</th><th>Files</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <div class="bar"><button class="btn" id="customAdd">+ Add item</button><span class="grow"></span><span class="muted" id="customFile"></span><button class="btn primary" id="customSave">Save</button></div>
-      </div>
-    </section>
-
-    <!-- 80HD MENU -->
-    <section class="page" id="page-menu">
-      <header class="ph"><h2>80HD Menu</h2><p>Settings for your mod menu (plugins\80HD.ini). 80HD also changes this file from its own Settings page in game.</p></header>
+      <div class="mods-sub"><h3>80HD Mod Menu</h3><p>Settings for the menu (plugins\80HD.ini). 80HD also changes this file from its own Settings page in game.</p></div>
       <div class="grid2">
         <div class="panel">
           <h3>Menu</h3>
@@ -145,7 +132,25 @@
         <textarea id="mCars" spellcheck="false"></textarea>
         <div class="bar"><span class="grow"></span><button class="btn primary" id="carsSave">Save cars</button></div>
       </div>
+      <div class="mods-sub"><h3>Plugins and scripts</h3></div>
+      <div id="dupWarn"></div>
+      <div id="modSections"></div>
     </section>
+
+    <!-- CUSTOM CONTENT -->
+    <section class="page" id="page-custom">
+      <header class="ph"><h2>Custom Content</h2><p>80HD's Custom Content page (plugins\80HD_custom.txt). Worn items need VISE and the model in mods\stream\addon.</p></header>
+      <div class="panel">
+        <table class="tbl" id="customTbl">
+          <thead><tr><th>Category</th><th>Name</th><th>Type</th><th>Model</th><th>Notes</th><th>Files</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="bar"><button class="btn" id="customAdd">+ Add item</button><span class="grow"></span><span class="muted" id="customFile"></span><button class="btn primary" id="customSave">Save</button></div>
+      </div>
+    </section>
+
+    <!-- 80HD MENU -->
+
 
     <!-- TOOLS -->
     <section class="page" id="page-tools">

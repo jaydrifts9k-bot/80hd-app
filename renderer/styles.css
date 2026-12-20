@@ -448,3 +448,19 @@ details.exp summary { cursor: pointer; color: var(--muted); padding: 10px 14px; 
 .upd-notes { max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 13px; line-height: 1.5; color: #d6d2e4; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .upd-notes:empty { display: none; }
 .upd-status { min-height: 18px; margin: 12px 0 2px; font-size: 13px; color: var(--muted); }
+
+.run-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.prep { width: 360px; }
+.prep[hidden] { display: none; }
+.prep-track { position: relative; height: 8px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
+.prep-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 6px; background: linear-gradient(90deg, #fb3f5c, #ff8a3d); transition: width .6s ease; }
+.prep-track.indeterminate .prep-fill { width: 30%; animation: prepSlide 1.4s ease-in-out infinite; }
+@keyframes prepSlide { 0% { left: -30%; } 100% { left: 100%; } }
+.prep-text { display: flex; justify-content: space-between; margin-top: 6px; font: 600 12px Inter; color: #cfcadf; font-variant-numeric: tabular-nums; }
+.prep-text #prepPct { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .prep-track.indeterminate .prep-fill { animation: none; width: 100%; opacity: .35; } }
+
+.mods-sub { margin: 26px 0 12px; }
+.mods-sub:first-of-type { margin-top: 4px; }
+.mods-sub h3 { margin: 0; font: italic 900 22px Mont; letter-spacing: -.2px; }
+.mods-sub p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }

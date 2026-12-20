@@ -636,15 +636,32 @@ function runStep(args, env, label, logFile, exe = cfg.vodkaExe) {
     const proc = spawn(helperPath(), [logFile, vodkaDir(), exe, ...args], { env, windowsHide: true });
     game.proc = proc;
     let buf = '';
+    // Shader preparation progress, the lines VODKA's own launcher reads (launcher/src/shaderStats.ts).
+    const prep = label === 'Prepare shaders';
+    const send = p => { if (win && !win.isDestroyed()) win.webContents.send('game:progress', p); };
+    if (prep) send({ done: null, total: null });
+    const line = t => {
+      if (prep) {
+        const pg = t.match(/^\s*PROGRESS\s+(\d+)\/(\d+)/i);
+        if (pg) { send({ done: +pg[1], total: +pg[2] }); return; }   // every 2 s: keep it out of the log view
+        const lim = t.match(/^\s*COMPILE_LIMIT (commit|ram|none) (\d+)/);
+        if (lim) { send({ limit: lim[1] === 'none' ? null : { reason: lim[1], workers: +lim[2] } }); return; }
+        const fin = t.match(/^\s*prepared\s+(\d+)\/(\d+) shaders \((\d+) cached, (\d+) newly translated, (\d+) pipelines, (\d+) skipped\)/i);
+        if (fin) send({ done: +fin[1] + +fin[6], total: +fin[2], cached: +fin[3], translated: +fin[4], pipelines: +fin[5], final: true });
+        const old = t.match(/^\s*programs\s+(\d+)\s+translated\s+of\s+(\d+)/i);
+        if (old) send({ done: +old[1], total: +old[2] });
+      }
+      logLine(t);
+    };
     const onData = d => {
       buf += d.toString('utf8');
       let i;
-      while ((i = buf.indexOf('\n')) >= 0) { logLine(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
+      while ((i = buf.indexOf('\n')) >= 0) { line(buf.slice(0, i).replace(/\r$/, '')); buf = buf.slice(i + 1); }
     };
     proc.stdout.on('data', onData);
     proc.stderr.on('data', onData);
     proc.on('error', e => { logLine(`[80HD] could not start: ${e.message}`); resolve(-1); });
-    proc.on('exit', code => { if (buf) logLine(buf); resolve(code == null ? -1 : code); });
+    proc.on('exit', code => { if (buf) line(buf); resolve(code == null ? -1 : code); });
   });
 }
 
